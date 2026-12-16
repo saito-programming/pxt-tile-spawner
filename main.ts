@@ -1,5 +1,34 @@
 //% color="#5C406C" icon="\uf1b2" block="敵スポーン管理"
 namespace enemySpawner {
+    // 前回 findSpawnTile で走査を実行したときのプレイヤータイル座標
+    let lastScanCol: number = -999999;
+    let lastScanRow: number = -999999;
+    let hasScanned: boolean = false;
+
+    /**
+     * 前回の走査記録をリセットします（マップ切り替えやリトライ時などに利用）
+     */
+    //% block="出現タイルの走査記録をリセット"
+    export function resetSpawnScanCache(): void {
+        lastScanCol = -999999;
+        lastScanRow = -999999;
+        hasScanned = false;
+    }
+
+    /**
+     * 前回出現タイルを走査した位置から、プレイヤーが別のタイルに移動したかを返します（if文用）
+     * @param playerSprite 基準となるプレイヤースプライト
+     */
+    //% block="$playerSprite が別のタイルに移動した"
+    //% playerSprite.shadow=variables_get
+    export function hasPlayerMovedSinceLastScan(playerSprite: Sprite): boolean {
+        if (!playerSprite) return false;
+
+        if (!hasScanned) return true;
+
+        const playerTilePos = playerSprite.tilemapLocation();
+        return playerTilePos.column !== lastScanCol || playerTilePos.row !== lastScanRow;
+    }
 
     /**
      * プレイヤー位置から左右5列より離れた敵スプライトをデスポーンし、スポーンタイルを復元します
@@ -29,6 +58,7 @@ namespace enemySpawner {
 
     /**
      * プレイヤー位置から左右5列の範囲で、指定した出現タイルを検出します（見つからない場合は (-1, -1)）
+     * 走査実行時にプレイヤーの現在タイル位置を記録します
      * @param playerSprite 基準となるプレイヤースプライト
      * @param spawnTileImg 検出する出現タイルの画像
      * @param scanRange 走査する行数
@@ -43,15 +73,22 @@ namespace enemySpawner {
         }
 
         const playerTilePos = playerSprite.tilemapLocation();
+        const currentCol = playerTilePos.column;
+        const currentRow = playerTilePos.row;
+
+        // 走査実行時のタイル位置を記録
+        lastScanCol = currentCol;
+        lastScanRow = currentRow;
+        hasScanned = true;
 
         if (scanRange > 0) {
             for (let row = 0; row < scanRange; row++) {
-                const rightTile = tiles.getTileLocation(playerTilePos.column + 5, row);
+                const rightTile = tiles.getTileLocation(currentCol + 5, row);
                 if (tiles.tileAtLocationEquals(rightTile, spawnTileImg)) {
                     return rightTile;
                 }
 
-                const leftTile = tiles.getTileLocation(playerTilePos.column - 5, row);
+                const leftTile = tiles.getTileLocation(currentCol - 5, row);
                 if (tiles.tileAtLocationEquals(leftTile, spawnTileImg)) {
                     return leftTile;
                 }
