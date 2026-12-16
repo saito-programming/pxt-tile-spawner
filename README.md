@@ -1,9 +1,4 @@
- 
-
-
-> このページを開く [https://saito-programming.github.io/pxt-tile-spawner/](https://saito-programming.github.io/pxt-tile-spawner/)
-
-## 拡張機能として使用
+ ## 拡張機能として使用
 
 このリポジトリは、MakeCode で **拡張機能** として追加できます。
 
