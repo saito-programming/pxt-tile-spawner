@@ -8,7 +8,7 @@ namespace enemySpawner {
     /**
      * 前回の走査記録をリセットします（マップ切り替えやリトライ時などに利用）
      */
-    //% block="出現タイルの走査記録をリセット"
+    //% block="チェック記録をリセット"
     export function resetSpawnScanCache(): void {
         lastScanCol = -999999;
         lastScanRow = -999999;
@@ -35,7 +35,7 @@ namespace enemySpawner {
      * @param playerSprite 基準となるプレイヤースプライト
      * @param spawnTileImg 復元するスポーンタイルの画像
      */
-    //% block="$playerSprite sスプライトから左右5列はなれた敵を消して タイル $spawnTileImg に戻す"
+    //% block="$playerSprite スプライトから左右5列はなれた敵を消して タイル $spawnTileImg に戻す"
     //% playerSprite.shadow=variables_get
     //% spawnTileImg.shadow=tileset_tile_picker
     export function despawnOffscreenEnemies(playerSprite: Sprite, spawnTileImg: Image): void {
