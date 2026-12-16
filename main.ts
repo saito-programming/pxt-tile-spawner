@@ -6,7 +6,7 @@ namespace enemySpawner {
      * @param playerSprite 基準となるプレイヤースプライト
      * @param spawnTileImg 復元するスポーンタイルの画像
      */
-    //% block="キャラ $playerSprite から左右5列はなれた敵を消して タイル $spawnTileImg に戻す"
+    //% block="$playerSprite sスプライトから左右5列はなれた敵を消して タイル $spawnTileImg に戻す"
     //% playerSprite.shadow=variables_get
     //% spawnTileImg.shadow=tileset_tile_picker
     export function despawnOffscreenEnemies(playerSprite: Sprite, spawnTileImg: Image): void {
@@ -33,7 +33,7 @@ namespace enemySpawner {
      * @param spawnTileImg 検出する出現タイルの画像
      * @param scanRange 走査する行数
      */
-    //% block="$playerSprite の左右5列で出現タイル $spawnTileImg を検出 上から $scanRange 行"
+    //% block="$playerSprite スプライトの左右5列で出現タイル $spawnTileImg を検出 上から $scanRange 行"
     //% playerSprite.shadow=variables_get
     //% spawnTileImg.shadow=tileset_tile_picker
     //% scanRange.defl=7
