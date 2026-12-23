@@ -5,6 +5,9 @@ namespace enemySpawner {
     let lastScanRow: number = -999999;
     let hasScanned: boolean = false;
 
+    // 敵スプライトの速度（反転処理用）
+    let enemySpeed: number = 0;
+
     /**
      * 前回の走査記録をリセットします（マップ切り替えやリトライ時などに利用）
      */
@@ -116,8 +119,66 @@ namespace enemySpawner {
      * 指定した敵スプライトを削除し、元のタイルに出現タイルを戻します
      */
     export function despawnEnemy(targetSprite: Sprite, spawnTileImg: Image): void {
+        if (!targetSprite) return;
         const loc = targetSprite.tilemapLocation();
         tiles.setTileAt(loc, spawnTileImg);
         sprites.destroy(targetSprite);
+    }
+
+    /**
+     * 指定列の上から8行目までに一致するタイルを探し、その1つ上の座標を返します
+     */
+    //% block="$col 列のタイル $targetImg の配置箇所を調べる"
+    //% targetImg.shadow=tileset_tile_picker
+    export function findPlacementLocation(col: number, targetImg: Image): tiles.Location {
+        for (let row = 0; row <= 7; row++) {
+            if (tiles.tileAtLocationEquals(tiles.getTileLocation(col, row), targetImg)) {
+                return tiles.getTileLocation(col, Math.max(0, row - 1));
+            }
+        }
+        return tiles.getTileLocation(0, -1);
+    }
+
+    /**
+     * 7行目以降（穴）に落ちた敵スプライトを破棄します
+     */
+    //% block="穴に落ちた敵スプライトを破棄"
+    export function destroyEnemiesInPit(): void {
+        for (const enemy of sprites.allOfKind(SpriteKind.Enemy)) {
+            if (enemy.tilemapLocation().row >= 7) {
+                sprites.destroy(enemy, effects.trail, 500);
+            }
+        }
+    }
+
+    /**
+     * 指定した敵スプライトの横移動と左右反転を行います
+     */
+    //% block="$enemySprite の動きを反転"
+    //% enemySprite.shadow=variables_get
+    export function flipEnemyDirection(enemySprite: Sprite): void {
+        if (!enemySprite) return;
+        enemySpeed = enemySprite.vx;
+        enemySprite.vx = -1 * enemySpeed;
+        enemySprite.image.flipX();
+    }
+
+    /**
+     * 壁タイルにぶつかった敵スプライトの向きを反転します
+     */
+    //% block="壁にぶつかった敵スプライトを反転"
+    export function reverseEnemiesOnWall(): void {
+        for (const enemy of sprites.allOfKind(SpriteKind.Enemy)) {
+            enemySpeed = enemy.vx;
+            if (enemySpeed < 0) {
+                if (enemy.tileKindAt(TileDirection.Left, sprites.builtin.brick)) {
+                    flipEnemyDirection(enemy);
+                }
+            } else if (enemySpeed > 0) {
+                if (enemy.tileKindAt(TileDirection.Right, sprites.builtin.brick)) {
+                    flipEnemyDirection(enemy);
+                }
+            }
+        }
     }
 }
