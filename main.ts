@@ -164,18 +164,25 @@ namespace enemySpawner {
     }
 
     /**
-     * 壁タイルにぶつかった敵スプライトの向きを反転します
+     * 左右にあるタイルマップの壁設定（isWall）にぶつかった敵スプライトの向きを反転します
      */
-    //% block="壁にぶつかった敵スプライトを反転"
+    //% block="左右の壁にぶつかった敵スプライトを反転"
     export function reverseEnemiesOnWall(): void {
         for (const enemy of sprites.allOfKind(SpriteKind.Enemy)) {
+            if (!enemy) continue;
+
             enemySpeed = enemy.vx;
+            const loc = enemy.tilemapLocation();
+            if (!loc) continue;
+
             if (enemySpeed < 0) {
-                if (enemy.tileKindAt(TileDirection.Left, sprites.builtin.brick)) {
+                const leftTile = tiles.getTileLocation(loc.column - 1, loc.row);
+                if (tiles.tileAtLocationIsWall(leftTile)) {
                     flipEnemyDirection(enemy);
                 }
             } else if (enemySpeed > 0) {
-                if (enemy.tileKindAt(TileDirection.Right, sprites.builtin.brick)) {
+                const rightTile = tiles.getTileLocation(loc.column + 1, loc.row);
+                if (tiles.tileAtLocationIsWall(rightTile)) {
                     flipEnemyDirection(enemy);
                 }
             }
