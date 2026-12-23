@@ -144,8 +144,8 @@ namespace enemySpawner {
      * @param pitRow 基準となる行番号（この行より大きい行で破棄）
      */
     //% block="$pitRow 行より下に落ちた敵スプライトを破棄"
-    //% pitRow.defl=7
-    export function destroyEnemiesInPit(pitRow: number = 7): void {
+    //% pitRow.defl=6
+    export function destroyEnemiesInPit(pitRow: number = 6): void {
         for (const enemy of sprites.allOfKind(SpriteKind.Enemy)) {
             if (!enemy) continue;
             const loc = enemy.tilemapLocation();
