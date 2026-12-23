@@ -140,12 +140,16 @@ namespace enemySpawner {
     }
 
     /**
-     * 7行目以降（穴）に落ちた敵スプライトを破棄します
+     * 指定した行よりも下（穴）に落ちた敵スプライトを破棄します
+     * @param pitRow 基準となる行番号（この行より大きい行で破棄）
      */
-    //% block="穴に落ちた敵スプライトを破棄"
-    export function destroyEnemiesInPit(): void {
+    //% block="$pitRow 行より下に落ちた敵スプライトを破棄"
+    //% pitRow.defl=7
+    export function destroyEnemiesInPit(pitRow: number = 7): void {
         for (const enemy of sprites.allOfKind(SpriteKind.Enemy)) {
-            if (enemy.tilemapLocation().row >= 7) {
+            if (!enemy) continue;
+            const loc = enemy.tilemapLocation();
+            if (loc && loc.row > pitRow) {
                 sprites.destroy(enemy, effects.trail, 500);
             }
         }
